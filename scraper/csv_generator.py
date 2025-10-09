@@ -8,7 +8,7 @@ def csv_gen(product_data, filename = 'products.csv'):
     fieldnames = product_data[0].keys()
 
     with open(filename, mode='w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=['product_name', 'img_src', 'description', 'price'])
+        w = csv.DictWriter(f, fieldnames=fieldnames)
         w.writeheader()
         for product in product_data:
             w.writerow(product)
