@@ -4,6 +4,9 @@ import re
 def clean(raw_products):
     cleaned = []
 
+    if not raw_products:
+        print('No data to clean')
+
     for product in raw_products:
         cleaned_product = {
             "Product_name": product.get('Product_name', ''),
@@ -20,6 +23,7 @@ def clean(raw_products):
         }
         cleaned.append(cleaned_product)
         
+    print("data cleaned")
     return cleaned
 
 def categorize_product(product_name, description):
