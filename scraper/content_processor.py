@@ -13,10 +13,11 @@ llm = ChatGroq(
     api_key=GROQ_API_KEY
 )
 
+# product based not variant 
 def enhance_content(cleaned_products_data):
 
     if not cleaned_products_data:
-        print("Nothing to print.")
+        print("Nothing to enhance.")
 
     enhanced = []
     for product in cleaned_products_data:
@@ -34,19 +35,17 @@ def enhance_content(cleaned_products_data):
 
 
 def enhance_single_product(product):
-    full_name = product.get('full_name', '')
-    variant_name = product.get('variant_name', '')
-    base_description = product.get('description', '')
+    full_name = product.get('product_name', '')
+    description = product.get('description', '')
     category = product.get('category', '')
 
     enhanced = product.copy()
 
-    enhanced['seo_title'] = generate_seo_title(full_name, variant_name)
+    enhanced['seo_title'] = generate_seo_title(full_name)
 
-    enhanced['enhanced_description'] = generate_variant_description(
-        full_name, 
-        variant_name, 
-        base_description,
+    enhanced['enhanced_description'] = generate_product_description(
+        full_name,
+        description,
         category
     )
 
@@ -58,19 +57,17 @@ def enhance_single_product(product):
 
     return enhanced
 
-def generate_seo_title(full_name, variant_name):
+def generate_seo_title(full_name):
     prompt = PromptTemplate(
-        input_variables=["name", "variant"],
+        input_variables=["name"],
         template="""You are an e-commerce SEO expert. Create a compelling, SEO-friendly product title.
 
     Product: {name}
-    Variant: {variant}
 
     Requirements:
     - Maximum 60 characters
     - Include key benefits or features
     - Natural and appealing
-    - Include variant name
 
     Return ONLY the title, nothing else. No quotes, no extra text."""
     )
@@ -78,8 +75,7 @@ def generate_seo_title(full_name, variant_name):
     try:
         chain = prompt | llm
         response = chain.invoke({
-            "name": full_name,
-            "variant": variant_name
+            "name": full_name
         })
 
         return response.content.strip().strip('"').strip("'")
@@ -89,19 +85,18 @@ def generate_seo_title(full_name, variant_name):
         return full_name
 
 
-def generate_variant_description(full_name, variant_name, base_description, category):
+def generate_product_description(full_name, description, category):
     prompt = PromptTemplate(
-        input_variables=["name", "variant", "base_desc", "category"],
+        input_variables=["name", "desc", "category"],
         template="""You are a professional cosmetics product description writer for an e-commerce store.
 
         Product: {name}
-        Variant/Shade: {variant}
         Category: {category}
-        Base Description: {base_desc}
+        Base Description: {desc}
 
         Create a UNIQUE, compelling product description that:
-        1. Starts with variant-specific content (e.g., "The {variant} shade is perfect for...")
-        2. Describes what makes THIS specific variant/shade special
+        1. Starts with Product content (e.g., "The {name} is perfect for...")
+        2. Describes what makes THIS Product special
         3. Includes the product benefits from base description
         4. Is 150-200 words
         5. Uses persuasive, benefit-driven language
@@ -118,8 +113,7 @@ def generate_variant_description(full_name, variant_name, base_description, cate
         chain = prompt | llm
         response = chain.invoke({
             "name": full_name,
-            "variant": variant_name,
-            "base_desc": base_description,
+            "desc": description,
             "category": category
         })
         
@@ -127,7 +121,7 @@ def generate_variant_description(full_name, variant_name, base_description, cate
     
     except Exception as e:
         print(f"Variant description error: {e}")
-        return f"Experience the {variant_name} shade. {base_description}"
+        return f"Experience the {full_name}. {description}"
 
 def generate_short_description(enhanced_description):
     prompt = PromptTemplate(
@@ -187,3 +181,6 @@ def generate_tags(product_name, description):
         words = product_name.lower().replace(' - ', ', ').split()
         return ', '.join(words[:5])
     
+def define_attribute(variants):
+    attribute_name = "Shade"
+    return attribute_name

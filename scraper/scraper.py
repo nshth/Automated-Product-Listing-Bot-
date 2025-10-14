@@ -1,6 +1,7 @@
 import requests
 import json
 from bs4 import BeautifulSoup
+from collections import defaultdict # do what?
 
 def fetch_page(url: str):
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
@@ -19,7 +20,10 @@ def scrape_products():
         return
 
     soup = BeautifulSoup(resp.text, 'html.parser')
-    p_info = []
+
+    products_dict = defaultdict(lambda: {
+        'variants': []
+    })
 
     products = soup.find_all('li', class_="product")
 
@@ -44,27 +48,31 @@ def scrape_products():
         description_tag = info.find('div', class_="card-summary")
         p_description = description_tag.get_text(strip=True) if description_tag else None
         
-        for variant in data.get("variants", []):
-            p_info.append({
-                "Product_name": title,
-                "variant_name": variant["title"],
-                "description": p_description,
-                "sku": variant["sku"],
-                "price": variant["price"] / 100,
-                "in_stock": variant["available"],
-                "img": "https:" + variant["featured_image"]["src"] if variant.get("featured_image") else None
+        if not products_dict[title].get('product_handle'):
+            products_dict[title].update({
+                'product_name': title,
+                'product_id': data.get('id'),
+                'description': p_description,
             })
+            
+        for variant in data.get("variants", []):
+            variant_data = {
+                "variant_id": variant.get("id"),
+                "variant_name": variant.get("title"),
+                "full_name": variant.get("name"),  
+                "sku": variant.get("sku"),
+                "price": variant.get("price", 0) / 100,
+                "in_stock": variant.get("available", False)
+            }
 
-    return p_info[:5]
+            featured_image = variant.get("featured_image")
+            if featured_image and isinstance(featured_image, dict):
+                variant_data["image_url"] = "https:" + featured_image.get("src", "")
+            else:
+                variant_data["image_url"] = None
+            
+            products_dict[title]['variants'].append(variant_data)
 
-if __name__ == '__main__':
-    scraped_data = scrape_products()
-    if scraped_data:
-        print(f"Total products (with variants): {len(scraped_data)}")
-        print("\nFirst 5 products:")
-        for product in scraped_data[:5]:
-            print(f"\n{product['Product_name']}")
-            print(f"\n{product['variant_name']}")
-            print(f"  SKU: {product['sku']}")
-            print(f"  Price: {product['price']}")
-            print(f"  In Stock: {product['in_stock']}")
+    products_list = list(products_dict.values())
+    return products_list[:1]
+

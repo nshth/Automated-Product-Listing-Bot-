@@ -8,23 +8,33 @@ def clean(raw_products):
         print('No data to clean')
 
     for product in raw_products:
+        product_name = product['variants'][0]['full_name'].split(' - ')[0] if product['variants'] else 'Unknown Product'
+        # cleaned_product = raw_products.copy() could just do tihs so we dont want to repaet what we dont clean
         cleaned_product = {
-            "Product_name": product.get('Product_name', ''),
-            "variant_name": product.get('variant_name', ''),
+            "product_id": product.get('product_id', ''),
+            "product_name": product_name,
             "description": clean_description(product.get('description', '')),
-            "sku": product.get('sku', ''),
-            "price": clean_price(product.get('price', '')),
-            "in_stock": product.get('in_stock', ''),
-            "img": product.get('img', ''),
             "category": categorize_product(
-                product.get('Product_name'),
-                product.get('description')
-            )
-        }
+                product_name,
+                product.get('description', '')
+            ),
+            # clean each variant
+            "variants": [clean_variant(v) for v in product.get('variants', [])]
+        } 
         cleaned.append(cleaned_product)
         
     print("data cleaned")
     return cleaned
+
+def clean_variant(variant):
+    return {
+        "variant_id": variant.get('variant_id', ''),
+        "variant_name": variant.get('variant_name', ''),
+        "full_name": variant.get('full_name', ''),
+        "sku": variant.get('sku', ''),
+        "price": clean_price(variant.get('price', 0)),
+        "in_stock": variant.get('in_stock', False)
+    }
 
 def categorize_product(product_name, description):
 
@@ -49,3 +59,4 @@ def clean_price(price):
         return float(price)
     except (ValueError, TypeError):
         return 0.0
+    
