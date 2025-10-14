@@ -1,0 +1,7 @@
+ID,Type,SKU,Parent SKU,Name,Published,Short description,Description,Regular price,Sale price,In stock?,Stock,Images,Attribute 1 name,Attribute 1 value(s),Attribute 2 name,Attribute 2 value(s),Attribute 3 name,Attribute 3 value(s),Backorders allowed?,Date sale price ends,Date sale price starts,Height,Length,Position,Tax class,Tax status,Weight,Width
+,variation,CCLC01,PARENT-CCLC,Matte Liquid Lip Cream - Allure,1,,,2650.0,,1,10,,Shade,Allure,,,,,0,,,,,0,,,,
+,variation,CCLC04,PARENT-CCLC,Matte Liquid Lip Cream - Coffee,1,,,2650.0,,1,10,,Shade,Coffee,,,,,0,,,,,0,,,,
+,variation,CCLC03,PARENT-CCLC,Matte Liquid Lip Cream - Lush,1,,,2650.0,,1,10,,Shade,Lush,,,,,0,,,,,0,,,,
+,variation,CCLC06,PARENT-CCLC,Matte Liquid Lip Cream - Mocha,1,,,2650.0,,1,10,,Shade,Mocha,,,,,0,,,,,0,,,,
+,variation,CCLC02,PARENT-CCLC,Matte Liquid Lip Cream - Scarlet,1,,,2650.0,,1,10,,Shade,Scarlet,,,,,0,,,,,0,,,,
+,variation,CCLC05,PARENT-CCLC,Matte Liquid Lip Cream - Whisper,1,,,2650.0,,1,10,,Shade,Whisper,,,,,0,,,,,0,,,,
